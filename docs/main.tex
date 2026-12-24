@@ -1,0 +1,52 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{parskip}
+\graphicspath{ {./images/} }
+
+\title{Rumor Diffusion in Social Media}
+\author{Luis Felipe Velasco Chilito}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Rumor Diffusion with Facebook and SIR}
+
+The first approach to rumor simulation consisted of implementing an adapted SIR model, following the classification by Daley and Kendall~\cite{daley1964epidemics}, on a network built from the \textit{Social circles: Facebook} dataset~\cite{leskovec2012facebook} , which contains 4,039 users and 88,234 friendship relations. To reduce computational cost, an undirected subgraph of 250 nodes and 8,590 edges was extracted from this network via Random Walk Sampling, where each node represents a user and each edge represents the friendship between two of them, as shown in Figure~\ref{fig:grafo}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{social_graph.png}
+    \caption{Social graph.}
+    \label{fig:grafo}
+\end{figure}
+
+The SIR model implemented to simulate rumor propagation was configured with the following states and parameters:
+\begin{itemize}
+    \item \textbf{States:} $X$ (has not received the rumor), $Y$ (actively spreads the rumor), and $Z$ (no longer spreads the rumor).
+    \item \textbf{Initial fraction of spreaders:} $0.01$.
+    \item \textbf{Spreading probability per contact ($\beta$):} $0.02$ ($X \rightarrow Y$ transition per active connection in each iteration).
+    \item \textbf{Probability of ceasing to spread ($\gamma$):} $0.05$ ($Y \rightarrow Z$ transition per iteration).
+    \item \textbf{Number of iterations ($t$):} $100$.
+\end{itemize}
+
+Figure~\ref{fig:dinamica} shows the temporal evolution of the simulation. In the initial state ($t = 0$), the model starts with $Y = 2$ active spreaders ($X = 248$, $Z = 0$). At $t = 9$, $Y$ reaches its peak ($X = 48$, $Y = 174$, $Z = 28$). At $t = 20$, $Z$ equals $Y$ ($X = 6$, $Y = 122$, $Z = 122$) and surpasses it in subsequent iterations. Finally, the last iteration ($t = 99$) concludes with $X = 2$, $Y = 3$, and $Z = 245$. The model successfully captures the general dynamics of a rumor: initially, a fraction of users begins spreading it, then it propagates through the network, and over time, individuals stop sharing it. However, to perform more realistic simulations, fixed rates are not enough, because user behavior depends on the structure of their relationships, their individual characteristics, and the content of the rumor. Additionally, the model propagates the rumor in a limited way, since on social networks such as Instagram, Facebook, X, and Reddit, content can propagate between unconnected users through alternative channels such as search queries and algorithmic feeds.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/rumor_diffusion_dynamics.png}
+    \caption{Rumor diffusion dynamics.}
+    \label{fig:dinamica}
+\end{figure}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}
+
+
